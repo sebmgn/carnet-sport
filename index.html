@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carnet d'effort</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: net et sobre, un carnet d'entraînement tenu avec soin
+   IDEA: la feuille de suivi d'un coach, une ligne par jour, un total qui monte
+   PICTURE: le calendrier de l'année qui se remplit, une couleur par exercice
+   COLOUR and TYPE: blanc franc ou noir mat, encre, couleurs réservées aux exercices ; Archivo
+   LAYOUT: une colonne au pouce, trois onglets en bas, chiffres en grand */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#191919);--card:light-dark(#f4f4f2,#232323);--ink:light-dark(#191919,#efefef);--muted:light-dark(#666666,#9c9c9c);--line:light-dark(#e2e2de,#383838);--cell:light-dark(#ececea,#2c2c2c);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.app{max-width:760px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;min-height:100dvh}
+h1{font:800 clamp(28px,7.5vw,38px)/1.05 Archivo,sans-serif;margin:0;text-wrap:balance}
+h2{font:800 20px/1.15 Archivo,sans-serif;margin:0}
+h3{font:700 16px/1.2 Archivo,sans-serif;margin:0}
+p{margin:0}.muted{color:var(--muted)}.small{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1}
+.ic{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:20px;display:grid;place-items:center}
+.ic:disabled{opacity:.3}
+.pill{min-height:36px;padding:4px 14px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}.scroll>*{flex:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:12px;border:2px solid transparent;background:none;font-size:12px;font-weight:700;color:var(--muted);min-height:54px}
+.wd b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--cell);color:var(--ink)}
+.wd.act b{background:var(--ink);color:var(--bg)}.wd.sel{border-color:var(--ink)}.wd:disabled{opacity:.35}
+.ex{background:var(--card);border-radius:20px;padding:14px 14px 14px 18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.ex::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.ex .val{font:800 40px/1 Archivo,sans-serif;background:none;border:0;padding:0;text-align:right}
+.ex .val small{font:600 15px Archivo,sans-serif;color:var(--muted);margin-left:4px}
+.add.clr{min-width:44px;padding:0;color:var(--muted);font-size:20px}
+.add{min-height:44px;min-width:50px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.add:active{transform:scale(.95)}
+input[type=number],input[type=text],input[type=password],select,textarea{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 12px;font-size:16px;width:100%}
+textarea{min-height:96px;font-size:14px;font-family:ui-monospace,monospace}
+.btn{min-height:48px;padding:8px 16px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.btn.txt{background:none;color:var(--muted);min-height:44px;padding:4px 8px;font-weight:700;border:0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:18px;padding:12px 14px}
+.kpi b{display:block;font:800 clamp(24px,7vw,32px)/1.1 Archivo,sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.hero{grid-column:1/-1}.kpi.hero b{font-size:clamp(40px,12vw,60px)}
+.meter{height:12px;border-radius:99px;background:var(--cell);overflow:hidden}.meter i{display:block;height:100%;background:var(--c);border-radius:99px}
+.months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.mo .mh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}.mo .mh b{font-size:14px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal i{aspect-ratio:1;border-radius:4px;background:var(--cell);display:block}
+.cal i.x{background:none}.cal i.f{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.cal i.l1{background:color-mix(in oklab,var(--c) 30%,var(--bg))}.cal i.l2{background:color-mix(in oklab,var(--c) 52%,var(--bg))}.cal i.l3{background:color-mix(in oklab,var(--c) 76%,var(--bg))}.cal i.l4{background:var(--c)}
+.cal i.t{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}.cal i.p{box-shadow:0 0 0 2px var(--ink)}
+.cal i[data-d]{cursor:pointer}
+.legend{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.legend i{width:12px;height:12px;border-radius:3px;display:block}
+.info{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 0 0 2px var(--bg);background:var(--card);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:150px;align-items:end}
+.bars .b{display:flex;flex-direction:column;justify-content:flex-end;height:100%;background:none;border:0;padding:0;position:relative}
+.bars .b i{display:block;background:var(--c);border-radius:4px 4px 0 0;min-height:2px;width:min(100%,30px);align-self:center}
+.bars .b.z i{background:var(--cell)}.bars .b.p i{box-shadow:0 0 0 2px var(--ink)}
+.bars .b span{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap}
+.bx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--muted);text-align:center;border-top:2px solid var(--line);padding-top:4px}
+.rowbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.rowbar .meter{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;text-transform:capitalize}th{color:var(--muted);font-weight:600}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.set{background:var(--card);border-radius:18px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+.set .full{grid-column:1/-1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{min-height:52px;border-radius:14px;border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);background:var(--card)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:12px;z-index:9;max-width:90vw;text-align:center}
+@media(min-width:700px){.months{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.hero{grid-column:span 2;grid-row:span 1}.exs{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.exs{display:flex;flex-direction:column;gap:12px}@media(min-width:700px){.exs{display:grid}}
+@media (prefers-reduced-motion:reduce){.add:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav><div>
+<button data-a="tab" data-v="jour"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Saisir</button>
+<button data-a="tab" data-v="annee"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Mon année</button>
+<button data-a="tab" data-v="reglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
+</div></nav>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='carnet-effort.v1',GKEY='carnet-effort.github';
+const UNITS={rep:{l:'rép.',n:'répétitions',steps:[5,10,20],dec:0},min:{l:'min',n:'minutes',steps:[1,5,10],dec:1},km:{l:'km',n:'kilomètres',steps:[1,5,10],dec:2},sea:{l:'séance',n:'séances',steps:[1],dec:0}};
+const DEF=()=>({ex:[{id:'pompes',name:'Pompes',unit:'rep',slot:1,goal:0},{id:'abdos',name:'Abdos',unit:'min',slot:2,goal:0},{id:'course',name:'Course',unit:'km',slot:3,goal:0}],upd:0});
+let DB={cfg:DEF(),days:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.cfg&&j.days)DB=j}catch(e){}
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),D=s=>{const p=s.split('-');return new Date(+p[0],p[1]-1,+p[2])};
+const addD=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},today=()=>iso(new Date());
+const nf=(v,dec=2)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:dec}).format(v);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),dl=(s,o)=>cap(D(s).toLocaleDateString('fr-FR',o));
+let ui={tab:'jour',date:today(),year:new Date().getFullYear(),focus:'all',other:null,pick:null,mpick:null,sync:'Enregistré sur cet appareil'};
+const exs=()=>DB.cfg.ex.filter(e=>!e.arch),exOf=id=>DB.cfg.ex.find(e=>e.id===id),U=e=>UNITS[e.unit]||UNITS.rep;
+const val=(date,id)=>((DB.days[date]||{}).v||{})[id]||0;
+const fv=(e,v)=>nf(v,U(e).dec)+' '+(e.unit==='sea'?(v>1?'séances':'séance'):U(e).l);
+function setVal(date,id,v){v=Math.max(0,Math.round(v*100)/100);const d=DB.days[date]||(DB.days[date]={v:{}});if(v>0)d.v[id]=v;else delete d.v[id];d.u=Date.now();persist(date)}
+function touchCfg(){DB.cfg.upd=Date.now();persist(null)}
+/* ---------- statistiques ---------- */
+function stats(year,id){
+ const E=id==='all'?exs():[exOf(id)],end=year<new Date().getFullYear()?year+'-12-31':year>new Date().getFullYear()?null:today();
+ const days=[],mon=Array(12).fill(0);let total=0,act=0,best=0,bestD=null,run=0,bestRun=0,sess=0;
+ for(let d=year+'-01-01';d.slice(0,4)==year;d=addD(d,1)){
+  let v=0,c=0;for(const e of E){const x=val(d,e.id);if(x>0){c++;v+=id==='all'?1:x}}
+  days.push([d,v]);if(v>0){act++;sess+=c;total+=v;mon[+d.slice(5,7)-1]+=v;if(v>best){best=v;bestD=d}run++;bestRun=Math.max(bestRun,run)}else run=0;
+ }
+ let cur=0;if(end){let d=end;if(!(days.find(x=>x[0]===d)||[0,0])[1])d=addD(d,-1);const m=new Map(days);while(m.get(d)>0){cur++;d=addD(d,-1)}}
+ const nz=days.map(x=>x[1]).filter(Boolean).sort((a,b)=>a-b),ref=id==='all'?Math.max(1,E.length):(nz[Math.floor(nz.length*.9)]||nz[nz.length-1]||1);
+ const elapsed=end?Math.round((D(end)-D(year+'-01-01'))/864e5)+1:0,nDays=days.length;
+ return {days,mon,total,act,best,bestD,cur,bestRun,sess,ref,elapsed,nDays,lvl:v=>v>0?Math.min(4,Math.max(1,Math.ceil(4*v/ref))):0};
+}
+/* ---------- vues ---------- */
+function vJour(){
+ const t=today(),d=ui.date,dow=(D(d).getDay()+6)%7,mon=addD(d,-dow),E=exs();
+ const any=x=>E.some(e=>val(x,e.id)>0),st=stats(+t.slice(0,4),'all');
+ const week=[...Array(7)].map((_,i)=>{const x=addD(mon,i);return `<button class="wd${any(x)?' act':''}${x===d?' sel':''}" data-a="go" data-v="${x}" ${x>t?'disabled':''} aria-label="${esc(dl(x,{weekday:'long',day:'numeric',month:'long'}))}">${'LMMJVSD'[i]}<b>${+x.slice(8)}</b></button>`}).join('');
+ const cards=E.map(e=>{const v=val(d,e.id),u=U(e),yr=stats(+d.slice(0,4),e.id).total,open=ui.other===e.id;
+  return `<section class="ex" style="--c:var(--s${e.slot})"><div class="row"><div class="grow"><h3>${esc(e.name)}</h3><p class="muted small">${d.slice(0,4)} : ${esc(fv(e,yr))}</p></div><button class="val" data-a="other" data-v="${e.id}" aria-label="Corriger le total du jour">${nf(v,u.dec)}<small>${v>1&&e.unit==='sea'?'séances':u.l}</small></button></div>
+  ${open?`<form class="row" data-f="other" data-v="${e.id}"><input type="text" inputmode="decimal" autocomplete="off" id="oth" placeholder="Total du jour en ${u.n}" value="${v||''}" aria-label="Total du jour"><button class="btn">OK</button></form>`:`<div class="row" style="gap:6px">${u.steps.map(s=>`<button class="add" data-a="add" data-v="${e.id}" data-n="${s}">+${s}</button>`).join('')}<button class="add" data-a="other" data-v="${e.id}">Autre</button>${v>0?`<span class="grow"></span><button class="add clr" data-a="zero" data-v="${e.id}" aria-label="Effacer la saisie du jour">×</button>`:''}</div>`}</section>`}).join('');
+ return `<header><p class="muted small">${d===t?'Aujourd\'hui':d===addD(t,-1)?'Hier':'Jour sélectionné'}</p><div class="row"><h1 class="grow">${esc(dl(d,{weekday:'long',day:'numeric',month:'long'}))}</h1><button class="ic" data-a="go" data-v="${addD(d,-1)}" aria-label="Jour précédent">‹</button><button class="ic" data-a="go" data-v="${addD(d,1)}" ${d>=t?'disabled':''} aria-label="Jour suivant">›</button></div></header>
+ <div class="week">${week}</div>
+ <div class="exs">${cards||'<p class="muted">Aucun exercice. Ajoutes-en dans Réglages.</p>'}</div>
+ <div class="row"><p class="muted small grow">${st.cur?`Série en cours : ${st.cur} jour${st.cur>1?'s':''} d'affilée.`:'Pas de série en cours. Une saisie aujourd\'hui en lance une.'}</p>${d!==t?`<button class="pill" data-a="go" data-v="${t}">Revenir à aujourd'hui</button>`:''}</div>
+ <p class="muted small" id="sync">${esc(ui.sync)}</p>`;
+}
+function vAnnee(){
+ const E=exs(),y=ui.year,ty=new Date().getFullYear(),t=today();
+ if(ui.focus!=='all'&&!E.some(e=>e.id===ui.focus))ui.focus='all';
+ const f=ui.focus,e=f==='all'?null:exOf(f),st=stats(y,f),c=e?`var(--s${e.slot})`:'var(--ink)';
+ const ys=new Set([ty,2027]);Object.keys(DB.days).forEach(k=>{if(Object.keys(DB.days[k].v||{}).length)ys.add(+k.slice(0,4))});
+ const years=[...ys].sort();
+ const chips=`<div class="scroll"><button class="pill${f==='all'?' on':''}" data-a="focus" data-v="all">Tout</button>${E.map(x=>`<button class="pill${f===x.id?' on':''}" data-a="focus" data-v="${x.id}" style="--c:var(--s${x.slot})"><i class="dot"></i>${esc(x.name)}</button>`).join('')}</div>`;
+ let k;
+ if(e){const wk=st.elapsed?st.total/(st.elapsed/7):0;
+  k=`<div class="kpi hero"><span>Total ${y}</span><b>${esc(fv(e,st.total))}</b></div><div class="kpi"><span>Jours actifs</span><b>${st.act}</b></div><div class="kpi"><span>Moyenne par semaine</span><b>${nf(wk,1)}</b></div><div class="kpi"><span>Meilleur jour</span><b>${nf(st.best,U(e).dec)}</b></div><div class="kpi"><span>Série en cours</span><b>${st.cur} j</b></div>`}
+ else k=`<div class="kpi hero"><span>Jours actifs en ${y}</span><b>${st.act}${st.elapsed?` <span style="font-size:.4em">sur ${st.elapsed}</span>`:''}</b></div><div class="kpi"><span>Série en cours</span><b>${st.cur} j</b></div><div class="kpi"><span>Meilleure série</span><b>${st.bestRun} j</b></div>`;
+ let goal='';
+ if(e&&e.goal>0){const pct=Math.min(100,100*st.total/e.goal),exp=e.goal*st.elapsed/st.nDays,dlt=st.total-exp,left=Math.max(0,e.goal-st.total),wl=Math.max(1,(st.nDays-st.elapsed)/7);
+  goal=`<section style="--c:${c}"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Objectif ${y}</h3><span class="small"><b>${nf(100*st.total/e.goal,0)} %</b> de ${esc(fv(e,e.goal))}</span></div><div class="meter"><i style="width:${pct}%"></i></div><p class="muted small" style="margin-top:6px">${st.total>=e.goal?'Objectif atteint.':st.elapsed?`${dlt>=0?'En avance':'En retard'} de ${esc(fv(e,Math.abs(dlt)))} sur le rythme. Il reste ${esc(fv(e,left))}, soit ${nf(left/wl,U(e).dec?1:0)} par semaine.`:`Soit ${nf(e.goal/52,U(e).dec?1:0)} par semaine.`}</p></section>`}
+ const mN=[...Array(12)].map((_,m)=>new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long'}));
+ const byM=Array.from({length:12},()=>[]);st.days.forEach(x=>byM[+x[0].slice(5,7)-1].push(x));
+ const cal=byM.map((ds,m)=>{const off=(D(ds[0][0]).getDay()+6)%7;return `<div class="mo"><div class="mh"><b>${mN[m]}</b><span class="muted">${st.mon[m]?(e?nf(st.mon[m],U(e).dec):st.mon[m]+' j'):''}</span></div><div class="cal">${'<i class="x"></i>'.repeat(off)}${ds.map(([d,v])=>`<i class="${d>t?'f':'l'+st.lvl(v)}${d===t?' t':''}${d===ui.pick?' p':''}" ${d<=t?`data-d="${d}"`:''}></i>`).join('')}</div></div>`}).join('');
+ const pk=ui.pick,pkTxt=pk?`${dl(pk,{weekday:'long',day:'numeric',month:'long'})} : ${e?fv(e,val(pk,e.id)):(E.filter(x=>val(pk,x.id)>0).map(x=>x.name+' '+fv(x,val(pk,x.id))).join(', ')||'repos')}`:'Touche un jour du calendrier pour voir le détail.';
+ let extra='';
+ if(e){const mx=Math.max(...st.mon,1),bi=st.mon.indexOf(Math.max(...st.mon));
+  extra=`<section style="--c:${c}"><h3 style="margin-bottom:10px">Par mois</h3><div class="bars">${st.mon.map((v,m)=>`<button class="b${v?'':' z'}${ui.mpick===m?' p':''}" data-a="mpick" data-v="${m}" title="${esc(mN[m]+' : '+fv(e,v))}" aria-label="${esc(mN[m]+' : '+fv(e,v))}">${v&&m===bi?`<span style="bottom:calc(${100*v/mx}% + 4px)">${nf(v,U(e).dec?1:0)}</span>`:''}<i style="height:${100*v/mx}%"></i></button>`).join('')}</div><div class="bx">${mN.map(n=>`<span>${n[0].toUpperCase()}</span>`).join('')}</div><p class="muted small" style="margin-top:8px">${ui.mpick!=null?esc(cap(mN[ui.mpick])+' : '+fv(e,st.mon[ui.mpick])):'Touche une barre pour voir le total du mois.'}</p>
+  <details><summary>Voir le tableau</summary><table><tr><th>Mois</th><th>Total</th></tr>${st.mon.map((v,m)=>`<tr><td>${mN[m]}</td><td>${esc(fv(e,v))}</td></tr>`).join('')}</table></details></section>`}
+ else{extra=`<section><h3 style="margin-bottom:10px">Par exercice</h3><div style="display:flex;flex-direction:column;gap:14px">${E.map(x=>{const s=stats(y,x.id),p=x.goal>0?Math.min(100,100*s.total/x.goal):(st.act?100*s.act/st.act:0);return `<button class="rowbar" data-a="focus" data-v="${x.id}" style="--c:var(--s${x.slot});background:none;border:0;padding:0;text-align:left"><span class="row"><i class="dot"></i><b>${esc(x.name)}</b><span class="muted small">${s.act} jour${s.act>1?'s':''}</span></span><b>${esc(fv(x,s.total))}</b><div class="meter"><i style="width:${p}%"></i></div><span class="muted small" style="grid-column:1/-1">${x.goal>0?`${nf(100*s.total/x.goal,0)} % de l'objectif de ${esc(fv(x,x.goal))}`:'Pas d\'objectif annuel : la barre montre la part des jours actifs.'}</span></button>`}).join('')}</div></section>`}
+ return `<header class="row"><h1 class="grow">Mon année</h1><div class="row">${years.map(v=>`<button class="pill${v===y?' on':''}" data-a="year" data-v="${v}">${v}</button>`).join('')}</div></header>
+ ${chips}<div class="kpis">${k}</div>${goal}
+ <section style="--c:${c}"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>Calendrier</h3><div class="legend">moins <i style="background:var(--cell)"></i><i style="background:color-mix(in oklab,var(--c) 30%,var(--bg))"></i><i style="background:color-mix(in oklab,var(--c) 52%,var(--bg))"></i><i style="background:color-mix(in oklab,var(--c) 76%,var(--bg))"></i><i style="background:var(--c)"></i> plus</div></div><div class="months">${cal}</div>
+ <div class="info" style="margin-top:12px"><span class="small">${esc(pkTxt)}</span>${pk?`<button class="pill" data-a="open" data-v="${pk}">Ouvrir</button>`:''}</div>
+ <p class="muted small" style="margin-top:6px">${e?'Plus la case est foncée, plus le total du jour est élevé.':'Plus la case est foncée, plus tu as fait d\'exercices différents ce jour-là.'}</p></section>${extra}`;
+}
+function vReglages(){
+ const E=exs(),arch=DB.cfg.ex.filter(e=>e.arch),g=ghCfg(),claude=mode==='claude',onPages=/\.github\.io$/.test(location.hostname);
+ return `<header><h1>Réglages</h1></header>
+ <section><h2 style="margin-bottom:10px">Mes exercices</h2><div style="display:flex;flex-direction:column;gap:10px">${E.map(e=>`<div class="set" style="border-left:6px solid var(--s${e.slot})"><input type="text" maxlength="24" value="${esc(e.name)}" data-c="name" data-v="${e.id}" aria-label="Nom de l'exercice"><select data-c="unit" data-v="${e.id}" aria-label="Unité">${Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${e.unit===k?'selected':''}>${u.n}</option>`).join('')}</select><input type="text" inputmode="decimal" autocomplete="off" value="${e.goal||''}" placeholder="Objectif sur l'année (facultatif)" data-c="goal" data-v="${e.id}" aria-label="Objectif annuel"><button class="btn txt" data-a="arch" data-v="${e.id}">Retirer</button></div>`).join('')}</div>
+ ${E.length<8?`<form class="row" data-f="newex" style="margin-top:10px"><input type="text" maxlength="24" id="nx" placeholder="Nouvel exercice (tractions, vélo, gainage)" aria-label="Nouvel exercice"><button class="btn">Ajouter</button></form>`:'<p class="muted small" style="margin-top:8px">Huit exercices au maximum, pour que chaque couleur reste lisible.</p>'}
+ ${arch.length?`<p class="muted small" style="margin-top:10px">Retirés (données conservées) : ${arch.map(e=>`<button class="pill" data-a="unarch" data-v="${e.id}">${esc(e.name)} : remettre</button>`).join(' ')}</p>`:''}</section>
+ <section><h2 style="margin-bottom:6px">Synchronisation</h2><p class="small" id="sync2">${esc(ui.sync)}</p>
+ ${claude?'<p class="muted small" style="margin-top:6px">Tes saisies sont enregistrées sur ton compte Claude et sur cet appareil. Une fois la page publiée sur GitHub, ce même écran proposera la synchronisation par ton dépôt.</p>':`<p class="muted small" style="margin:6px 0 10px">Pour retrouver ton carnet sur tous tes appareils, relie-le à un dépôt GitHub : les données y sont enregistrées dans un fichier. Il faut un jeton d'accès à granularité fine, limité à ce dépôt, avec la permission Contents en lecture et écriture. Le jeton reste sur cet appareil.</p>
+ <form data-f="gh" style="display:flex;flex-direction:column;gap:8px"><input type="text" id="ghr" placeholder="utilisateur/depot" value="${esc(g.repo||(onPages?location.hostname.split('.')[0]+'/donnees-sport':''))}" aria-label="Dépôt GitHub" autocapitalize="off" autocomplete="off"><input type="text" id="ghp" placeholder="Fichier de données" value="${esc(g.path||'donnees/carnet.json')}" aria-label="Fichier de données" autocapitalize="off"><input type="password" id="ght" placeholder="${g.token?'Jeton enregistré (laisser vide pour le garder)':'Jeton d\'accès GitHub'}" aria-label="Jeton d'accès" autocomplete="off"><div class="row"><button class="btn grow">${g.token?'Mettre à jour et synchroniser':'Relier et synchroniser'}</button>${g.token?'<button type="button" class="btn alt" data-a="ghoff">Délier</button>':''}</div></form>`}</section>
+ <section><h2 style="margin-bottom:10px">Mes données</h2><div class="row" style="flex-wrap:wrap"><button class="btn alt" data-a="csv">Copier en CSV (tableur)</button><button class="btn alt" data-a="json">Copier une sauvegarde</button></div>
+ <details style="margin-top:8px"><summary>Restaurer une sauvegarde</summary><form data-f="import" style="display:flex;flex-direction:column;gap:8px"><textarea id="imp" placeholder="Colle ici une sauvegarde copiée depuis ce carnet" aria-label="Sauvegarde à restaurer"></textarea><button class="btn alt">Fusionner avec mes données</button></form></details></section>`;
+}
+function render(){
+ $('#app').innerHTML=ui.tab==='annee'?vAnnee():ui.tab==='reglages'?vReglages():vJour();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tab));
+ const o=$('#oth');if(o){o.focus();o.select()}
+}
+function setSync(t){ui.sync=t;for(const id of['#sync','#sync2']){const el=$(id);if(el)el.textContent=t}}
+let tt;function toast(t){clearTimeout(tt);let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),2200)}
+function copy(t,ok){try{navigator.clipboard.writeText(t).then(()=>toast(ok),()=>toast('Copie refusée par le navigateur'))}catch(e){toast('Copie indisponible ici')}}
+const slug=s=>(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ex')+'-'+Date.now().toString(36).slice(-4);
+/* ---------- actions ---------- */
+const A={
+ tab:v=>{ui.tab=v;ui.other=null;if(v==='jour'&&ui.date>today())ui.date=today();render();scrollTo(0,0)},
+ go:v=>{if(v>today())return;ui.date=v;ui.other=null;render()},
+ add:(v,b)=>{setVal(ui.date,v,val(ui.date,v)+ +b.dataset.n);render()},
+ zero:v=>{const old=val(ui.date,v);setVal(ui.date,v,0);render();toast('Effacé ('+nf(old)+')')},
+ other:v=>{ui.other=ui.other===v?null:v;render()},
+ focus:v=>{ui.focus=v;ui.mpick=null;render()},year:v=>{ui.year=+v;ui.pick=null;ui.mpick=null;render()},
+ mpick:v=>{ui.mpick=+v;render()},open:v=>{ui.date=v;ui.tab='jour';render();scrollTo(0,0)},
+ arch:v=>{exOf(v).arch=true;touchCfg();render();toast('Exercice retiré, ses données sont conservées')},
+ unarch:v=>{if(exs().length>=8)return toast('Huit exercices au maximum');const e=exOf(v),used=new Set(exs().map(x=>x.slot));if(used.has(e.slot))e.slot=[1,2,3,4,5,6,7,8].find(n=>!used.has(n));delete e.arch;touchCfg();render()},
+ csv:()=>copy('date;exercice;valeur;unite\n'+Object.keys(DB.days).sort().flatMap(d=>Object.entries(DB.days[d].v||{}).map(([id,v])=>{const e=exOf(id);return e?`${d};${e.name};${String(v).replace('.',',')};${U(e).n}`:null}).filter(Boolean)).join('\n'),'CSV copié, colle-le dans un tableur'),
+ json:()=>copy(JSON.stringify(DB),'Sauvegarde copiée'),
+ ghoff:()=>{try{localStorage.removeItem(GKEY)}catch(e){}mode='local';setSync('Enregistré sur cet appareil');render()}
+};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(c){ui.pick=c.dataset.d;return render()}const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
+ if(f==='other'){const v=parseFloat(String($('#oth').value).replace(',','.'));if(isNaN(v)||v<0)return toast('Entre un nombre');setVal(ui.date,e.target.dataset.v,v);ui.other=null;render()}
+ else if(f==='newex'){const n=$('#nx').value.trim();if(!n)return;const used=new Set(exs().map(x=>x.slot));DB.cfg.ex.push({id:slug(n),name:n,unit:'rep',slot:[1,2,3,4,5,6,7,8].find(k=>!used.has(k)),goal:0});touchCfg();render()}
+ else if(f==='import'){try{const j=JSON.parse($('#imp').value);if(!j||typeof j.days!=='object'||!j.cfg||!Array.isArray(j.cfg.ex))throw 0;merge(j);persistAll();render();toast('Sauvegarde fusionnée')}catch(x){toast('Ce texte n\'est pas une sauvegarde valide')}}
+ else if(f==='gh'){const g=ghCfg(),repo=$('#ghr').value.trim(),path=$('#ghp').value.trim().replace(/^\/+/,''),tok=$('#ght').value.trim()||g.token;if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!path||!tok)return toast('Dépôt, fichier et jeton sont nécessaires');try{localStorage.setItem(GKEY,JSON.stringify({repo,path,token:tok}))}catch(x){}mode='github';ghSha=null;render();ghSync(true)}
+});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const x=exOf(t.dataset.v);if(!x)return;
+ if(c==='name'){const n=t.value.trim();if(n)x.name=n}else if(c==='unit')x.unit=t.value;else if(c==='goal')x.goal=Math.max(0,parseFloat(String(t.value).replace(',','.'))||0);touchCfg()});
+/* ---------- enregistrement : appareil, compte Claude ou dépôt GitHub ---------- */
+let mode='local',dirty=new Set(),cfgDirty=false,pt;
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+function persist(date){saveLocal();if(date)dirty.add(date.slice(0,7));else cfgDirty=true;clearTimeout(pt);pt=setTimeout(flush,mode==='github'?2500:900)}
+function persistAll(){Object.keys(DB.days).forEach(d=>dirty.add(d.slice(0,7)));cfgDirty=true;saveLocal();clearTimeout(pt);pt=setTimeout(flush,600)}
+function merge(r){let localNewer=false;
+ if(r.cfg&&Array.isArray(r.cfg.ex)){if((r.cfg.upd||0)>(DB.cfg.upd||0))DB.cfg=r.cfg;else if((DB.cfg.upd||0)>(r.cfg.upd||0))localNewer=true}
+ const rd=r.days||{};for(const d in rd){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!rd[d]||typeof rd[d].v!=='object')continue;const l=DB.days[d];if(!l||(rd[d].u||0)>(l.u||0))DB.days[d]={v:rd[d].v,u:rd[d].u||0}}
+ for(const d in DB.days){if(!rd[d]||(DB.days[d].u||0)>(rd[d].u||0)){localNewer=true;dirty.add(d.slice(0,7))}}
+ if(localNewer&&(DB.cfg.upd||0)>((r.cfg||{}).upd||0))cfgDirty=true;saveLocal();return localNewer}
+function flush(){if(mode==='claude')claudeFlush();else if(mode==='github')ghSync(false)}
+/* compte Claude */
+let CB=null,cBusy=false;
+const monthDoc=m=>{const d={};for(const k in DB.days)if(k.startsWith(m))d[k.slice(8)]=DB.days[k];return {d,upd:Date.now()}};
+async function claudeFlush(){if(!CB||cBusy)return;cBusy=true;setSync('Enregistrement');let ok=true;
+ try{if(cfgDirty){cfgDirty=false;await CB.cfg.set(DB.cfg)}for(const m of [...dirty]){dirty.delete(m);await CB.months.doc(m).set(monthDoc(m))}}catch(e){ok=false}
+ cBusy=false;setSync(ok?'Enregistré sur ton compte Claude':'Enregistré sur cet appareil, le compte est injoignable');if(ok&&(dirty.size||cfgDirty))claudeFlush()}
+async function claudeInit(){
+ for(let k=0;k<30&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,100));
+ if(!(window.claude&&window.claude.use))return false;
+ mode='claude';if(ui.tab==='reglages')render();
+ try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)throw 0;const id=await user.id();if(!id)throw 0;
+  const base=db.doc('data/users/'+id+'/carnet'),months=base.collection('mois');
+  const [c,ms]=await Promise.race([Promise.all([base.get(),months.get()]),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),10000))]);
+  const r={cfg:c.exists?c.data():null,days:{}};ms.docs.forEach(s=>{const x=s.data()||{};for(const dd in (x.d||{}))r.days[s.id+'-'+dd]=x.d[dd]});
+  if(!r.cfg)cfgDirty=true;merge(r);CB={cfg:base,months};render();setSync('Enregistré sur ton compte Claude');if(dirty.size||cfgDirty)claudeFlush();
+ }catch(e){setSync('Enregistré sur cet appareil, le compte est injoignable')}
+ return true}
+/* dépôt GitHub */
+let ghSha=null,gBusy=false,gAgain=false;
+function ghCfg(){try{return JSON.parse(localStorage.getItem(GKEY)||'{}')||{}}catch(e){return {}}}
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function ghSync(pull){const g=ghCfg();if(!g.token)return;if(gBusy){gAgain=true;return}gBusy=true;setSync('Synchronisation avec GitHub');
+ const url='https://api.github.com/repos/'+g.repo+'/contents/'+g.path.split('/').map(encodeURIComponent).join('/'),h={Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'};
+ try{
+  for(let tryN=0;tryN<3;tryN++){
+   let need=!pull;
+   if(pull||ghSha===null){const r=await fetch(url+'?t='+Date.now(),{headers:h,cache:'no-store'});
+    if(r.status===200){const j=await r.json();ghSha=j.sha;need=merge(JSON.parse(b64d(j.content)))||need;render()}
+    else if(r.status===404){ghSha='';need=true}
+    else throw new Error(r.status===401||r.status===403?'jeton refusé':'erreur '+r.status)}
+   if(!need)break;
+   const body={message:'Carnet d\'effort : saisie du '+today(),content:b64e(JSON.stringify(DB))};if(ghSha)body.sha=ghSha;
+   const w=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify(body)});
+   if(w.status===200||w.status===201){ghSha=(await w.json()).content.sha;dirty.clear();cfgDirty=false;break}
+   if(w.status===409||w.status===422){pull=true;ghSha=null;continue}
+   throw new Error(w.status===401||w.status===403||w.status===404?'jeton ou dépôt refusé':'erreur '+w.status)}
+  setSync('Synchronisé avec GitHub à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){setSync('Enregistré sur cet appareil. GitHub : '+(e.message||'injoignable'))}
+ gBusy=false;if(gAgain){gAgain=false;ghSync(false)}}
+render();
+claudeInit().then(isClaude=>{if(!isClaude&&ghCfg().token){mode='github';ghSync(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode==='github')ghSync(true);if(ui.tab==='jour'&&ui.date!==today()&&!ui.other){}}else{clearTimeout(pt);if(dirty.size||cfgDirty)flush()}});
+}
+</script>
+</body>
+</html>
