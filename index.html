@@ -270,5 +270,6 @@ claudeInit().then(isClaude=>{if(!isClaude&&ghCfg().token){mode='github';ghSync(t
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(mode==='github')ghSync(true);if(ui.tab==='jour'&&ui.date!==today()&&!ui.other){}}else{clearTimeout(pt);if(dirty.size||cfgDirty)flush()}});
 }
 </script>
+<script src="/visites.js" data-site="carnet-sport" defer></script>
 </body>
 </html>
