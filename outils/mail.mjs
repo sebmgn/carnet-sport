@@ -1,6 +1,6 @@
 /* Écrit les mails de la page Santé. Ne les envoie pas : la sortie est un JSON {subject, body, htmlBody}.
    node outils/mail.mjs rappel  [chemin/carnet.json] [AAAA-MM-JJ]   le mail du soir
-   node outils/mail.mjs semaine [chemin/carnet.json] [AAAA-MM-JJ]   le récap de la dernière semaine finie
+   node outils/mail.mjs semaine [chemin/carnet.json] [AAAA-MM-JJ]   le récap : la semaine en cours le dimanche, sinon la dernière finie
    Sans fichier lisible, le mail garde son lien et le dit, sans inventer de chiffres. */
 process.env.TZ='Europe/Paris';
 import {readFileSync} from 'node:fs';
@@ -27,7 +27,8 @@ if(type==='rappel'){
  out={subject:`Santé : remplis ta journée du ${date(auj,{weekday:'long',...JM})}`,body:[t,...deja,url].join('\n\n'),
   htmlBody:page('C\'est l\'heure de remplir ta page Santé',P(t)+(deja.length?P(deja.map(esc).join('<br>'),'color:'+GRIS):'')+(n?'':ech)+bouton(url,'Remplir ma journée'))};
 }else if(type==='semaine'){
- const lun=S.addD(S.lundi(auj),-7),url=URL_+'#semaine='+lun,titre=`Ta semaine du ${date(lun,JM)} au ${date(S.addD(lun,6),JM)}`;
+ /* le dimanche, la semaine qui s'achève ; les autres jours, la dernière finie */
+ const lun=S.D(auj).getDay()===0?S.lundi(auj):S.addD(S.lundi(auj),-7),url=URL_+'#semaine='+lun,titre=`Ta semaine du ${date(lun,JM)} au ${date(S.addD(lun,6),JM)}`;
  if(!db)out={subject:titre,body:`Je n'ai pas pu lire tes données pour ce mail. Ton récap est sur la page :\n\n${url}`,htmlBody:page(titre,P('Je n\'ai pas pu lire tes données pour ce mail. Ton récap est sur la page.')+bouton(url,'Voir mon récap'))};
  else{
   const s=S.semaine(db,lun,auj),niv=S.niveau(s.nut.moy);
